@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SONAR — Scenario Optimizer Native AI Review
 
-## Getting Started
+> AI-powered scenario analysis for Make.com — the next step after Maia
 
-First, run the development server:
+SONAR analyzes existing Make.com scenarios across 5 categories (error handling, performance, security, best practices, reliability) and provides actionable recommendations with impact assessment.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Key Features
+
+- **AI-Powered Analysis** — Gemini analyzes scenario blueprints using Make.com-specific knowledge (module types, error handler patterns, 7 platform gotchas)
+- **Health Scoring** — 0-100 score per scenario: `100 - (critical×15) - (warning×5) - (info×1)`
+- **Impact Assessment** — Each finding includes impact level (Low/Medium/High) and break risk (Unlikely/Possible/Review Needed)
+- **Auto-Fix Engine** — AI generates corrected blueprints and creates optimized copies via Make.com API
+- **Make.com Integration** — Syncs 25+ live scenarios via REST API, direct "Open in Make.com" links
+- **Export & Safety** — Export findings as Markdown, read-only analysis (never modifies original scenarios)
+- **Universal AI Adapter** — Switch between Gemini, OpenAI, Claude, or OpenRouter via environment variables
+
+## Architecture
+
+```
+Next.js App Router → API Routes → Make.com REST API
+                         ↓
+                    Supabase (cache + analysis history)
+                         ↓
+                    Gemini AI (analysis engine)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Component | Technology |
+|-----------|-----------|
+| Frontend | Next.js 16, React 19, Tailwind CSS |
+| Database | Supabase (PostgreSQL + Row Level Security) |
+| AI | Gemini 2.5 Flash (free tier) via universal adapter |
+| Integration | Make.com REST API v2 |
+| Deployment | Vercel |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Quick Start
 
-## Learn More
+```bash
+git clone https://github.com/erybak-hub/sonar-make.git
+cd sonar-make
+npm install
+cp .env.example .env.local  # Fill in your credentials
+npm run dev                  # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create `.env.local` with:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_MAKE_ORG_ID=your_make_org_id
+MAKE_API_BASE=https://eu2.make.com/api/v2
+MAKE_API_TOKEN=your_make_api_token
+MAKE_TEAM_ID=your_team_id
+AI_PROVIDER=gemini
+AI_API_KEY=your_gemini_api_key
+AI_MODEL=gemini-2.5-flash
+```
 
-## Deploy on Vercel
+## Product Context
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Make.com has **Maia** — an AI assistant that helps users *build* new scenarios from natural language. But once scenarios are live, there's no tool to answer: *"Are my scenarios healthy? What should I fix?"*
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**SONAR fills this gap.** Maia helps users *build* → SONAR helps users *optimize*. Together, they form a complete AI strategy — analogous to GitHub Copilot (build) + SonarQube (analyze).
+
+## Analysis Categories
+
+1. **Error Handling** — Missing error handlers, no retry logic, no fallback paths
+2. **Performance** — Filter placement, operations count, sub-scenario opportunities
+3. **Security** — Hardcoded credentials, webhook validation, input sanitization
+4. **Best Practices** — Module naming, orphan modules, sandbox limitations
+5. **Reliability** — Iterator/Aggregator pairing, idempotency, data size management
+
+## Documentation
+
+- [Product Requirements Document](docs/PRD.md) — Full PRD with analysis framework, architecture, and metrics
+
+---
